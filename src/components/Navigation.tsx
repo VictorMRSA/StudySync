@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { useAdmin } from "@/hooks/useAdmin";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
 import { StudySyncLogo, SyncNodeIcon } from "@/components/StudySyncBrand";
+import { AccessibilityMenu } from "@/components/AccessibilityMenu";
 import {
   Dialog,
   DialogContent,
@@ -92,12 +93,14 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
           </div>
           
           <div className="flex items-center gap-1.5">
+            <AccessibilityMenu />
             <NotificationsPanel />
             <Button
               variant="ghost"
               size="icon"
               className="h-9 w-9 text-muted-foreground"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label={isMobileMenuOpen ? "Fechar menu" : "Abrir menu"}
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </Button>

@@ -648,7 +648,7 @@ const Materials = () => {
                   <div className="flex items-center gap-2 pt-2 border-t">
                     <Avatar className="w-6 h-6">
                       <AvatarImage src={material.profiles?.avatar_url} />
-                      <AvatarFallback className="text-xs bg-neutral-200 text-neutral-800 font-bold">
+                      <AvatarFallback className="text-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-100 font-bold">
                         {material.profiles?.username?.substring(0, 2).toUpperCase() || 'U'}
                       </AvatarFallback>
                     </Avatar>

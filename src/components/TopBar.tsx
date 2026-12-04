@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { HelpCircle, ChevronRight, User as UserIcon, LogOut, Settings } from "lucide-react";
 import { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { AccessibilityMenu } from "@/components/AccessibilityMenu";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -89,13 +90,16 @@ export const TopBar = ({ activeTab, onTabChange, user }: TopBarProps) => {
           <span className="font-semibold text-foreground">{currentTabLabel}</span>
         </div>
 
-        {/* Right: Help, User Avatar (No Search Bar) */}
-        <div className="flex items-center gap-3">
+        {/* Right: Appearance/Accessibility, Help, User Avatar */}
+        <div className="flex items-center gap-2">
+          <AccessibilityMenu />
+
           {/* Help Button */}
           <button
             onClick={() => setIsHelpOpen(true)}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
             title="Central de Ajuda"
+            aria-label="Central de Ajuda"
           >
             <HelpCircle className="w-4 h-4" />
           </button>

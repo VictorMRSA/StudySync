@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Home, TrendingDown } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { StudySyncLogo } from "@/components/StudySyncBrand";
+import { AccessibilityMenu } from "@/components/AccessibilityMenu";
 
 export const SimpleNavigation = () => {
   const navigate = useNavigate();
@@ -17,6 +18,7 @@ export const SimpleNavigation = () => {
         </div>
         
         <div className="flex items-center gap-2">
+          <AccessibilityMenu />
           <Button variant="ghost" onClick={() => navigate('/difficulties')}>
             <TrendingDown className="h-4 w-4 mr-2" />
             Minhas Dificuldades
