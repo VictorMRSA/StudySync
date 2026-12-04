@@ -22,7 +22,11 @@ export const LevelUpNotification = ({ level, onClose }: LevelUpNotificationProps
   if (!show) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm animate-fade-in">
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm animate-fade-in"
+    >
       <Card className="border border-border/70 border-l-4 border-l-indigo-600 shadow-large p-8 max-w-md text-center animate-scale-in">
         <div className="flex flex-col items-center gap-4">
           <div className="p-2 rounded-full border border-indigo-200/70 dark:border-indigo-800/50 bg-indigo-50/50 dark:bg-indigo-950/30">

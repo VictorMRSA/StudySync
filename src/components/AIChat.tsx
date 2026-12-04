@@ -159,6 +159,24 @@ const AIChat: React.FC<AIChatProps> = ({ initialMessage, initialMaterialId }) =>
   const [previewMode, setPreviewMode] = useState<'original' | 'text'>('original');
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const wasLoadingRef = useRef(false);
+  const [ariaStatus, setAriaStatus] = useState('');
+
+  useEffect(() => {
+    if (isLoading) {
+      wasLoadingRef.current = true;
+      setAriaStatus(
+        chatMode === 'sources'
+          ? 'Consultando documentos no SyncDocs...'
+          : chatMode === 'library'
+          ? 'Consultando catálogo da biblioteca...'
+          : 'Gerando resposta do assistente...'
+      );
+    } else if (wasLoadingRef.current) {
+      wasLoadingRef.current = false;
+      setAriaStatus('Nova resposta do assistente disponível.');
+    }
+  }, [isLoading, chatMode]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -943,8 +961,13 @@ const AIChat: React.FC<AIChatProps> = ({ initialMessage, initialMaterialId }) =>
           </div>
         </ScrollArea>
         
+        <div role="status" aria-live="polite" className="sr-only">
+          {ariaStatus}
+        </div>
+
         <div className="flex gap-2 mt-4 pt-2 border-t">
           <Input
+            aria-label="Mensagem para o assistente"
             placeholder={
               chatMode === 'sources'
                 ? selectedSourceIds.size === 0
@@ -964,11 +987,12 @@ const AIChat: React.FC<AIChatProps> = ({ initialMessage, initialMaterialId }) =>
             onClick={sendMessage} 
             disabled={!inputMessage.trim() || isLoading}
             size="icon"
+            aria-label={isLoading ? "Enviando mensagem..." : "Enviar mensagem"}
           >
             {isLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
-              <Send className="h-4 w-4" />
+              <Send className="h-4 w-4" aria-hidden="true" />
             )}
           </Button>
         </div>

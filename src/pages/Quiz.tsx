@@ -175,13 +175,29 @@ export default function Quiz() {
     }
   };
 
+  useEffect(() => {
+    if (loading || quizFinished || selectedAnswer !== null || questions.length === 0) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      const num = parseInt(e.key, 10);
+      const currentQ = questions[currentQuestion];
+      if (!isNaN(num) && num >= 1 && num <= (currentQ?.options?.length || 0)) {
+        e.preventDefault();
+        handleAnswer(num - 1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [loading, quizFinished, selectedAnswer, currentQuestion, questions]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
         <SimpleNavigation />
-        <div className="container mx-auto p-6 flex items-center justify-center min-h-[80vh]">
+        <main id="main-content" tabIndex={-1} className="container mx-auto p-6 flex items-center justify-center min-h-[80vh] outline-none">
           <p className="text-muted-foreground">Carregando quiz...</p>
-        </div>
+        </main>
       </div>
     );
   }
@@ -193,13 +209,13 @@ export default function Quiz() {
     return (
       <div className="min-h-screen bg-background">
         <SimpleNavigation />
-        <div className="container mx-auto p-6 max-w-2xl">
-          <Card className="border-l-4 border-primary shadow-soft p-8 text-center">
+        <main id="main-content" tabIndex={-1} className="container mx-auto p-6 max-w-2xl outline-none">
+          <Card role="status" aria-live="polite" className="border-l-4 border-primary shadow-soft p-8 text-center">
             <h1 className="text-3xl font-bold mb-4">Quiz Concluído!</h1>
             <div className="text-6xl font-bold text-primary mb-4">
               {finalScore}/{questions.length}
             </div>
-            <Progress value={percentage} className="mb-6" />
+            <Progress value={percentage} className="mb-6" aria-label={`Pontuação: ${Math.round(percentage)}%`} />
             <p className="text-muted-foreground mb-6">
               Você ganhou {finalScore * 10 + (finalScore === questions.length ? 50 : 0)} XP!
             </p>
@@ -210,22 +226,34 @@ export default function Quiz() {
               </Button>
             </div>
           </Card>
-        </div>
+        </main>
       </div>
     );
   }
 
   const question = questions[currentQuestion];
   const progress = ((currentQuestion + 1) / questions.length) * 100;
+  const answerFeedback =
+    selectedAnswer !== null
+      ? selectedAnswer === question.correctAnswer
+        ? 'Resposta correta!'
+        : `Resposta incorreta. A alternativa correta é: ${question.options[question.correctAnswer]}.`
+      : '';
 
   return (
     <div className="min-h-screen bg-background">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground focus:text-sm focus:font-medium focus:shadow-md"
+      >
+        Pular para o conteúdo principal
+      </a>
       <SimpleNavigation />
       
-      <div className="container mx-auto p-6 max-w-3xl">
+      <main id="main-content" tabIndex={-1} className="container mx-auto p-6 max-w-3xl outline-none">
         <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-2">
-            <Timer className="h-5 w-5 text-warning" />
+          <div className="flex items-center gap-2" aria-label={`Tempo restante: ${timeLeft} segundos`}>
+            <Timer className="h-5 w-5 text-warning" aria-hidden="true" />
             <span className="text-2xl font-bold text-warning">{timeLeft}s</span>
           </div>
           <span className="text-muted-foreground">
@@ -233,12 +261,22 @@ export default function Quiz() {
           </span>
         </div>
 
-        <Progress value={progress} className="mb-6" />
+        {timeLeft === 10 && (
+          <div role="status" aria-live="polite" className="sr-only">
+            Restam 10 segundos para encerrar o quiz.
+          </div>
+        )}
+
+        <Progress value={progress} className="mb-6" aria-label={`Progresso do quiz: questão ${currentQuestion + 1} de ${questions.length}`} />
+
+        <div role="status" aria-live="assertive" className="sr-only">
+          {answerFeedback}
+        </div>
 
         <Card className="border-l-4 border-primary shadow-soft p-8">
-          <h2 className="text-2xl font-bold mb-6">{question.question}</h2>
+          <h1 className="text-2xl font-bold mb-6">{question.question}</h1>
 
-          <div className="space-y-3">
+          <div className="space-y-3" role="group" aria-label="Alternativas da questão">
             {question.options.map((option, index) => {
               const isSelected = selectedAnswer === index;
               const isCorrect = index === question.correctAnswer;
@@ -250,10 +288,10 @@ export default function Quiz() {
               if (showResult) {
                 if (isCorrect) {
                   variant = "default";
-                  icon = <CheckCircle className="h-5 w-5 text-success" />;
+                  icon = <CheckCircle className="h-5 w-5 text-success" aria-hidden="true" />;
                 } else if (isSelected) {
                   variant = "destructive";
-                  icon = <XCircle className="h-5 w-5" />;
+                  icon = <XCircle className="h-5 w-5" aria-hidden="true" />;
                 }
               }
 
@@ -261,20 +299,27 @@ export default function Quiz() {
                 <Button
                   key={index}
                   variant={variant}
+                  aria-label={`Alternativa ${index + 1}: ${option}`}
                   className={`w-full justify-start text-left h-auto p-4 ${
                     showResult && isCorrect ? 'border-success border-2' : ''
                   }`}
                   onClick={() => handleAnswer(index)}
                   disabled={selectedAnswer !== null}
                 >
+                  <span className="mr-3 text-xs font-mono text-muted-foreground shrink-0" aria-hidden="true">
+                    {index + 1}
+                  </span>
                   <span className="flex-1">{option}</span>
                   {icon}
                 </Button>
               );
             })}
           </div>
+          <p className="text-xs text-muted-foreground mt-4">
+            Dica: você pode pressionar as teclas 1 a {question.options.length} para responder pelo teclado.
+          </p>
         </Card>
-      </div>
+      </main>
     </div>
   );
 }

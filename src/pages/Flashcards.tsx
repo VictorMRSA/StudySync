@@ -100,6 +100,27 @@ export default function Flashcards() {
     }
   };
 
+  useEffect(() => {
+    if (loading || errorState !== 'none' || flashcards.length === 0) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNext();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handlePrevious();
+      } else if (e.key === ' ' && target?.tagName !== 'BUTTON') {
+        e.preventDefault();
+        setFlipped(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [loading, errorState, flashcards.length, currentCard]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
@@ -190,14 +211,20 @@ export default function Flashcards() {
 
   return (
     <div className="min-h-screen bg-background">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground focus:text-sm focus:font-medium focus:shadow-md"
+      >
+        Pular para o conteúdo principal
+      </a>
       <SimpleNavigation />
       
-      <div className="container mx-auto p-6 max-w-4xl">
+      <main id="main-content" tabIndex={-1} className="container mx-auto p-6 max-w-4xl outline-none">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-4xl font-bold">Flashcards</h1>
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => navigate(`/memory-game/${materialId}`)}>
-              <Play className="h-4 w-4 mr-2" />
+              <Play className="h-4 w-4 mr-2" aria-hidden="true" />
               Jogo da Memória
             </Button>
             <Button variant="outline" onClick={() => navigate(-1)}>
@@ -210,12 +237,32 @@ export default function Flashcards() {
           Card {currentCard + 1} de {flashcards.length}
         </div>
 
+        <div aria-live="polite" className="sr-only">
+          {`Card ${currentCard + 1} de ${flashcards.length}. ${
+            flipped ? `Definição: ${card.definition}` : `Termo: ${card.term}`
+          }`}
+        </div>
+
         <div className="perspective-1000 mb-8">
-          <Card 
+          <Card
+            role="button"
+            tabIndex={0}
+            aria-pressed={flipped}
+            aria-label={
+              flipped
+                ? `Card ${currentCard + 1} de ${flashcards.length}, Definição: ${card.definition}. Pressione Enter ou Espaço para ver o termo.`
+                : `Card ${currentCard + 1} de ${flashcards.length}, Termo: ${card.term}. Pressione Enter ou Espaço para ver a definição.`
+            }
             className={`border-l-4 border-accent shadow-soft cursor-pointer transition-transform duration-500 transform-style-preserve-3d ${
               flipped ? 'rotate-y-180' : ''
             }`}
             onClick={() => setFlipped(!flipped)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setFlipped(!flipped);
+              }
+            }}
             style={{ 
               minHeight: '400px',
               transformStyle: 'preserve-3d',
@@ -226,7 +273,7 @@ export default function Flashcards() {
               <p className="text-sm text-muted-foreground mb-4">Termo</p>
               <h2 className="text-4xl font-bold text-center">{card.term}</h2>
               <p className="text-sm text-muted-foreground mt-8">
-                Clique para ver a definição
+                Clique ou pressione Espaço para ver a definição
               </p>
             </div>
             
@@ -237,21 +284,21 @@ export default function Flashcards() {
               <p className="text-sm text-muted-foreground mb-4">Definição</p>
               <p className="text-2xl text-center">{card.definition}</p>
               <p className="text-sm text-muted-foreground mt-8">
-                Clique para voltar ao termo
+                Clique ou pressione Espaço para voltar ao termo
               </p>
             </div>
           </Card>
         </div>
 
-        <div className="flex gap-3 justify-center">
-          <Button variant="outline" onClick={handlePrevious}>
+        <div className="flex gap-3 justify-center flex-wrap">
+          <Button variant="outline" onClick={handlePrevious} aria-label="Card anterior (Seta esquerda)">
             Anterior
           </Button>
           <Button onClick={() => setFlipped(!flipped)}>
-            <RotateCcw className="h-4 w-4 mr-2" />
+            <RotateCcw className="h-4 w-4 mr-2" aria-hidden="true" />
             Virar Card
           </Button>
-          <Button variant="outline" onClick={handleNext}>
+          <Button variant="outline" onClick={handleNext} aria-label="Próximo card (Seta direita)">
             Próximo
           </Button>
           <Button
@@ -262,11 +309,11 @@ export default function Flashcards() {
               }
             })}
           >
-            <MessageCircle className="h-4 w-4 mr-2" />
+            <MessageCircle className="h-4 w-4 mr-2" aria-hidden="true" />
             Estudar com IA
           </Button>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

@@ -457,14 +457,21 @@ const Dashboard = ({ onTabChange }: DashboardProps) => {
             </div>
           </div>
           
-          <div className="relative w-full bg-neutral-100 dark:bg-neutral-800 rounded-full h-2.5 overflow-hidden">
+          <div
+            role="progressbar"
+            aria-label="Progresso para o próximo nível"
+            aria-valuenow={Math.min(100, Math.round(progressPercentage))}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="relative w-full bg-neutral-100 dark:bg-neutral-800 rounded-full h-2.5 overflow-hidden"
+          >
             <div
               className="bg-indigo-600 dark:bg-indigo-500 h-2.5 rounded-full transition-all duration-500"
               style={{ width: `${Math.min(100, Math.max(5, progressPercentage))}%` }}
             />
-            <div className="pointer-events-none absolute inset-y-0 left-1/4 w-px bg-white/70 dark:bg-neutral-950/50" />
-            <div className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-white/70 dark:bg-neutral-950/50" />
-            <div className="pointer-events-none absolute inset-y-0 left-3/4 w-px bg-white/70 dark:bg-neutral-950/50" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/4 w-px bg-white/70 dark:bg-neutral-950/50" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-white/70 dark:bg-neutral-950/50" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3/4 w-px bg-white/70 dark:bg-neutral-950/50" />
           </div>
           
           <div className="flex items-center justify-between text-[11px] text-muted-foreground font-medium">
@@ -481,21 +488,22 @@ const Dashboard = ({ onTabChange }: DashboardProps) => {
       <Card className="p-4 sm:p-5 border border-border/60 rounded-xl shadow-none bg-card">
         <div className="flex items-center justify-between mb-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded-md bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-800/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+            <div className="w-6 h-6 rounded-md bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-800/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0" aria-hidden="true">
               <Compass className="w-3.5 h-3.5" />
             </div>
             <h3 className="text-sm font-bold text-foreground">O que estudar agora?</h3>
             <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/50 rounded-full px-2 py-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400" />
+              <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400" aria-hidden="true" />
               Fila de foco
             </span>
           </div>
           <button
+            type="button"
             onClick={() => onTabChange?.("materials")}
-            className="text-xs text-muted-foreground hover:text-foreground font-medium flex items-center gap-1 transition-colors"
+            className="text-xs text-muted-foreground hover:text-foreground font-medium flex items-center gap-1 transition-colors rounded-md px-1.5 py-0.5"
           >
             <span>Ver tudo</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
 
@@ -508,7 +516,7 @@ const Dashboard = ({ onTabChange }: DashboardProps) => {
                 className="p-3 sm:p-3.5 rounded-xl border border-border/60 bg-card hover:bg-neutral-50/70 dark:hover:bg-neutral-900/40 transition-colors flex items-center justify-between gap-3 sm:gap-4"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0" aria-hidden="true">
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
@@ -527,7 +535,7 @@ const Dashboard = ({ onTabChange }: DashboardProps) => {
                   onClick={() => handleRecClick(rec)}
                 >
                   <span>{rec.action}</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+                  <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
                 </Button>
               </div>
             );
@@ -542,21 +550,23 @@ const Dashboard = ({ onTabChange }: DashboardProps) => {
           <div>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Target className="w-4 h-4 text-foreground" />
+                <Target className="w-4 h-4 text-foreground" aria-hidden="true" />
                 <h3 className="text-sm font-semibold text-foreground">Metas de hoje</h3>
               </div>
               <button
+                type="button"
                 onClick={() => setIsGoalModalOpen(true)}
-                className="text-muted-foreground hover:text-foreground transition-colors p-1"
+                className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md"
                 title="Adicionar meta"
+                aria-label="Adicionar meta para hoje"
               >
-                <MoreHorizontal className="w-4 h-4" />
+                <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             {goals.length === 0 ? (
               <div className="py-6 text-center">
-                <div className="w-10 h-10 rounded-full border border-border/80 flex items-center justify-center mx-auto mb-2 text-muted-foreground/60">
+                <div className="w-10 h-10 rounded-full border border-border/80 flex items-center justify-center mx-auto mb-2 text-muted-foreground/60" aria-hidden="true">
                   <Target className="w-4 h-4" />
                 </div>
                 <p className="text-xs font-medium text-foreground">Sem metas para hoje</p>
@@ -571,6 +581,10 @@ const Dashboard = ({ onTabChange }: DashboardProps) => {
                       className="flex items-center gap-2.5 p-2 rounded-lg bg-neutral-50 dark:bg-neutral-900/40 border border-border/50 text-xs"
                     >
                       <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={goal.completed}
+                        aria-label={`Marcar meta "${goal.title}" como ${goal.completed ? "pendente" : "concluída"}`}
                         onClick={() => toggleGoalCompletion(goal.id)}
                         className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
                           goal.completed
@@ -578,7 +592,7 @@ const Dashboard = ({ onTabChange }: DashboardProps) => {
                             : "border-neutral-300 hover:border-neutral-400"
                         }`}
                       >
-                        {goal.completed && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                        {goal.completed && <Check className="w-2.5 h-2.5 stroke-[3]" aria-hidden="true" />}
                       </button>
                       <span
                         className={`flex-1 truncate ${
@@ -588,10 +602,12 @@ const Dashboard = ({ onTabChange }: DashboardProps) => {
                         {goal.title}
                       </span>
                       <button
+                        type="button"
+                        aria-label={`Excluir meta "${goal.title}"`}
                         onClick={() => removeGoal(goal.id)}
-                        className="text-muted-foreground hover:text-destructive p-1 shrink-0"
+                        className="text-muted-foreground hover:text-destructive p-1 shrink-0 rounded-md"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   ))}
@@ -606,21 +622,23 @@ const Dashboard = ({ onTabChange }: DashboardProps) => {
           <div>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-foreground" />
+                <Clock className="w-4 h-4 text-foreground" aria-hidden="true" />
                 <h3 className="text-sm font-semibold text-foreground">Próximos prazos</h3>
               </div>
               <button
+                type="button"
                 onClick={() => onTabChange?.("calendar")}
-                className="text-muted-foreground hover:text-foreground transition-colors p-1"
+                className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md"
                 title="Ver calendário"
+                aria-label="Ver calendário de prazos"
               >
-                <MoreHorizontal className="w-4 h-4" />
+                <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             {upcomingDeadlines.length === 0 ? (
               <div className="py-6 text-center">
-                <div className="w-10 h-10 rounded-full border border-border/80 flex items-center justify-center mx-auto mb-2 text-muted-foreground/60">
+                <div className="w-10 h-10 rounded-full border border-border/80 flex items-center justify-center mx-auto mb-2 text-muted-foreground/60" aria-hidden="true">
                   <Clock className="w-4 h-4" />
                 </div>
                 <p className="text-xs font-medium text-foreground">Nenhum prazo próximo</p>
@@ -655,11 +673,17 @@ const Dashboard = ({ onTabChange }: DashboardProps) => {
           <div>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <List className="w-4 h-4 text-foreground" />
+                <List className="w-4 h-4 text-foreground" aria-hidden="true" />
                 <h3 className="text-sm font-semibold text-foreground">Atividade recente</h3>
               </div>
-              <button className="text-muted-foreground hover:text-foreground transition-colors p-1">
-                <MoreHorizontal className="w-4 h-4" />
+              <button
+                type="button"
+                onClick={() => onTabChange?.("achievements")}
+                className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md"
+                title="Ver conquistas e atividades"
+                aria-label="Ver atividade recente"
+              >
+                <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 

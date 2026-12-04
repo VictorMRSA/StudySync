@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import Navigation from "@/components/Navigation";
 import { TopBar } from "@/components/TopBar";
+import { CommandPalette } from "@/components/CommandPalette";
 import { User } from "@supabase/supabase-js";
 import Dashboard from "./Dashboard";
 import Classes from "./Classes";
@@ -122,12 +123,19 @@ const Index = () => {
   if (user) {
     return (
       <div className="min-h-screen bg-[#F9FAFB] dark:bg-background">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground focus:text-sm focus:font-medium focus:shadow-md"
+        >
+          Pular para o conteúdo principal
+        </a>
+        <CommandPalette onTabChange={setActiveTab} />
         <Navigation activeTab={activeTab} onTabChange={setActiveTab} />
         
         {/* Main content with proper spacing for navigation */}
         <div className="lg:ml-64 pt-14 lg:pt-0 pb-16 lg:pb-0 min-h-screen flex flex-col">
           <TopBar activeTab={activeTab} onTabChange={setActiveTab} user={user} />
-          <main className="flex-1">
+          <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
             {renderContent()}
           </main>
         </div>

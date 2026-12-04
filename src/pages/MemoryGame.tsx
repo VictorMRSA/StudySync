@@ -175,9 +175,9 @@ export default function MemoryGame() {
     return (
       <div className="min-h-screen bg-background">
         <SimpleNavigation />
-        <div className="container mx-auto p-6 flex items-center justify-center min-h-[80vh]">
+        <main id="main-content" tabIndex={-1} className="container mx-auto p-6 flex items-center justify-center min-h-[80vh] outline-none">
           <p className="text-muted-foreground">Preparando jogo...</p>
-        </div>
+        </main>
       </div>
     );
   }
@@ -186,9 +186,9 @@ export default function MemoryGame() {
     return (
       <div className="min-h-screen bg-background">
         <SimpleNavigation />
-        <div className="container mx-auto p-6 max-w-2xl">
-          <Card className="border-l-4 border-success shadow-soft p-8 text-center">
-            <Trophy className="h-16 w-16 text-success mx-auto mb-4" />
+        <main id="main-content" tabIndex={-1} className="container mx-auto p-6 max-w-2xl outline-none">
+          <Card role="status" aria-live="polite" className="border-l-4 border-success shadow-soft p-8 text-center">
+            <Trophy className="h-16 w-16 text-success mx-auto mb-4" aria-hidden="true" />
             <h1 className="text-3xl font-bold mb-4">Parabéns!</h1>
             <div className="space-y-2 mb-6">
               <p className="text-xl">Tempo: {timeElapsed}s</p>
@@ -204,21 +204,27 @@ export default function MemoryGame() {
               </Button>
             </div>
           </Card>
-        </div>
+        </main>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-background">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground focus:text-sm focus:font-medium focus:shadow-md"
+      >
+        Pular para o conteúdo principal
+      </a>
       <SimpleNavigation />
       
-      <div className="container mx-auto p-6">
-        <div className="flex items-center justify-between mb-6">
+      <main id="main-content" tabIndex={-1} className="container mx-auto p-6 outline-none">
+        <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
           <h1 className="text-4xl font-bold">Jogo da Memória</h1>
           <div className="flex gap-6 items-center">
-            <div className="flex items-center gap-2">
-              <Timer className="h-5 w-5 text-primary" />
+            <div className="flex items-center gap-2" aria-label={`Tempo decorrido: ${timeElapsed} segundos`}>
+              <Timer className="h-5 w-5 text-primary" aria-hidden="true" />
               <span className="text-xl font-bold">{timeElapsed}s</span>
             </div>
             <span className="text-muted-foreground">
@@ -230,13 +236,28 @@ export default function MemoryGame() {
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-4">
-          {cards.map(card => (
-            <Card
+        <div aria-live="polite" className="sr-only">
+          {matchedPairs > 0
+            ? `${matchedPairs} de ${cards.length / 2} pares encontrados.`
+            : ''}
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4" role="grid" aria-label="Tabuleiro do jogo da memória">
+          {cards.map((card, index) => (
+            <button
               key={card.id}
-              className={`border-l-4 shadow-soft cursor-pointer transition-all min-h-[150px] flex items-center justify-center p-4 ${
+              type="button"
+              disabled={card.matched}
+              aria-label={`Carta ${index + 1}${
+                card.matched
+                  ? `, par encontrado: ${card.content}`
+                  : card.flipped
+                  ? `, revelada: ${card.content}`
+                  : ', oculta. Pressione Enter ou Espaço para virar'
+              }`}
+              className={`rounded-xl border border-l-4 bg-card text-card-foreground shadow-soft cursor-pointer transition-all min-h-[150px] flex items-center justify-center p-4 text-center ${
                 card.matched 
-                  ? 'border-success bg-success/10' 
+                  ? 'border-success bg-success/10 cursor-default' 
                   : card.flipped 
                   ? 'border-primary bg-primary/10' 
                   : 'border-muted hover:shadow-medium'
@@ -244,16 +265,16 @@ export default function MemoryGame() {
               onClick={() => handleCardClick(card.id)}
             >
               {card.flipped || card.matched ? (
-                <p className="text-center text-sm font-medium">
+                <span className="text-center text-sm font-medium">
                   {card.content}
-                </p>
+                </span>
               ) : (
-                <div className="text-4xl">🎴</div>
+                <span className="text-4xl" aria-hidden="true">🎴</span>
               )}
-            </Card>
+            </button>
           ))}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

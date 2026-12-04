@@ -24,7 +24,11 @@ export const BadgeUnlocked = ({ name, description, icon, onClose }: BadgeUnlocke
   if (!show) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm animate-fade-in">
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm animate-fade-in"
+    >
       <Card className="border-l-4 border-success shadow-large p-8 max-w-md text-center animate-scale-in">
         <div className="flex flex-col items-center gap-4">
           <div className="w-20 h-20 rounded-2xl border border-success/30 bg-success/10 flex items-center justify-center">

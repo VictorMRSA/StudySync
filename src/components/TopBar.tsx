@@ -107,7 +107,11 @@ export const TopBar = ({ activeTab, onTabChange, user }: TopBarProps) => {
           {/* User Avatar */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="w-8 h-8 rounded-full bg-neutral-200 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-bold flex items-center justify-center border border-border/60 hover:ring-2 hover:ring-primary/20 transition-all outline-none cursor-pointer">
+              <button
+                type="button"
+                aria-label="Abrir menu da conta"
+                className="w-8 h-8 rounded-full bg-neutral-200 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-bold flex items-center justify-center border border-border/60 hover:ring-2 hover:ring-primary/20 transition-all outline-none cursor-pointer"
+              >
                 {getInitials()}
               </button>
             </DropdownMenuTrigger>

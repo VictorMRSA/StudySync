@@ -118,10 +118,22 @@ export const NotificationsPanel = () => {
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
-          <Bell className="h-5 w-5" />
+        <Button
+          variant="ghost"
+          size="icon"
+          className="relative"
+          aria-label={
+            unreadCount > 0
+              ? `Notificações (${unreadCount} não ${unreadCount === 1 ? "lida" : "lidas"})`
+              : "Notificações"
+          }
+        >
+          <Bell className="h-5 w-5" aria-hidden="true" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-semibold">
+            <span
+              aria-hidden="true"
+              className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-semibold"
+            >
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}
@@ -139,7 +151,7 @@ export const NotificationsPanel = () => {
         <ScrollArea className="h-[400px]">
           {notifications.length === 0 ? (
             <div className="p-8 text-center text-muted-foreground">
-              <Bell className="h-12 w-12 mx-auto mb-2 opacity-50" />
+              <Bell className="h-12 w-12 mx-auto mb-2 opacity-50" aria-hidden="true" />
               <p>Nenhuma notificação</p>
             </div>
           ) : (
@@ -147,10 +159,18 @@ export const NotificationsPanel = () => {
               {notifications.map((notification) => (
                 <div
                   key={notification.id}
+                  role="button"
+                  tabIndex={0}
                   className={`p-4 hover:bg-accent transition-colors cursor-pointer ${
                     !notification.read ? 'bg-accent/50' : ''
                   }`}
                   onClick={() => handleNotificationClick(notification)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleNotificationClick(notification);
+                    }
+                  }}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1">
@@ -166,19 +186,20 @@ export const NotificationsPanel = () => {
                     </div>
                     <div className="flex gap-1">
                       {notification.link && (
-                        <ExternalLink className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                        <ExternalLink className="h-4 w-4 text-muted-foreground flex-shrink-0" aria-hidden="true" />
                       )}
                       {!notification.read && (
                         <Button
                           variant="ghost"
                           size="icon"
                           className="h-6 w-6"
+                          aria-label={`Marcar notificação "${notification.title}" como lida`}
                           onClick={(e) => {
                             e.stopPropagation();
                             markAsRead(notification.id);
                           }}
                         >
-                          <Check className="h-4 w-4" />
+                          <Check className="h-4 w-4" aria-hidden="true" />
                         </Button>
                       )}
                     </div>

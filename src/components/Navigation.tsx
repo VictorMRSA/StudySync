@@ -13,7 +13,7 @@ import {
   HelpCircle,
   Settings
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAdmin } from "@/hooks/useAdmin";
@@ -36,9 +36,22 @@ interface NavigationProps {
 const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const { isAdmin } = useAdmin();
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsMobileMenuOpen(false);
+        mobileMenuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isMobileMenuOpen]);
 
   const baseNavItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutGrid, isRoute: false },
@@ -96,13 +109,16 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
             <AccessibilityMenu />
             <NotificationsPanel />
             <Button
+              ref={mobileMenuButtonRef}
               variant="ghost"
               size="icon"
               className="h-9 w-9 text-muted-foreground"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label={isMobileMenuOpen ? "Fechar menu" : "Abrir menu"}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-nav-menu"
             >
-              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {isMobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
             </Button>
           </div>
         </div>
@@ -110,18 +126,23 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
 
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-40 bg-background/80 backdrop-blur-sm pt-16 px-4">
+        <div
+          id="mobile-nav-menu"
+          className="lg:hidden fixed inset-0 z-40 bg-background/80 backdrop-blur-sm pt-16 px-4"
+        >
           <Card className="p-3 shadow-lg border border-border/70 mt-2">
             <div className="text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase px-3 py-1.5">
               WORKSPACE
             </div>
-            <div className="space-y-1">
+            <nav aria-label="Menu principal mobile" className="space-y-1">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const active = isItemActive(item);
                 return (
                   <button
                     key={item.id}
+                    type="button"
+                    aria-current={active ? "page" : undefined}
                     className={cn(
                       "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors text-left font-normal",
                       active
@@ -130,18 +151,18 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
                     )}
                     onClick={() => handleNavigation(item)}
                   >
-                    <Icon className={cn("w-4 h-4", active ? "text-foreground" : "text-muted-foreground")} />
+                    <Icon className={cn("w-4 h-4", active ? "text-foreground" : "text-muted-foreground")} aria-hidden="true" />
                     {item.label}
                   </button>
                 );
               })}
-            </div>
+            </nav>
           </Card>
         </div>
       )}
 
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex fixed left-0 top-0 h-full w-64 bg-white dark:bg-card border-r border-border/60 z-30 flex-col">
+      <aside aria-label="Barra lateral de navegação" className="hidden lg:flex fixed left-0 top-0 h-full w-64 bg-white dark:bg-card border-r border-border/60 z-30 flex-col">
         <div className="flex flex-col h-full p-4">
           {/* Header: Logo + Notification Bell */}
           <div className="flex items-center justify-between px-2 pt-2 pb-5">
@@ -159,13 +180,15 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
             <div className="text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase px-3 py-1.5 select-none">
               WORKSPACE
             </div>
-            <nav className="space-y-1">
+            <nav aria-label="Menu principal" className="space-y-1">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const active = isItemActive(item);
                 return (
                   <button
                     key={item.id}
+                    type="button"
+                    aria-current={active ? "page" : undefined}
                     className={cn(
                       "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors text-left",
                       active
@@ -174,7 +197,7 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
                     )}
                     onClick={() => handleNavigation(item)}
                   >
-                    <Icon className={cn("w-4 h-4", active ? "text-foreground" : "text-muted-foreground/80")} />
+                    <Icon className={cn("w-4 h-4", active ? "text-foreground" : "text-muted-foreground/80")} aria-hidden="true" />
                     <span>{item.label}</span>
                   </button>
                 );
