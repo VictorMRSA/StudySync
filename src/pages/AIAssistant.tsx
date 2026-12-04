@@ -3,7 +3,7 @@ import Navigation from '@/components/Navigation';
 import AIChat from '@/components/AIChat';
 import AISummaryGenerator from '@/components/AISummaryGenerator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Brain, MessageCircle, FileText, Sparkles } from 'lucide-react';
+import { Brain, MessageCircle, FileText, Lightbulb } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const AIAssistant: React.FC = () => {
@@ -82,7 +82,7 @@ const AIAssistant: React.FC = () => {
                   <div className="space-y-3 lg:space-y-4 order-1 lg:order-2">
                     <div className="bg-card border rounded-lg p-3 lg:p-4">
                       <h3 className="font-semibold mb-2 lg:mb-3 flex items-center gap-2 text-sm lg:text-base">
-                        <Sparkles className="h-3 w-3 lg:h-4 lg:w-4" />
+                        <Lightbulb className="h-3.5 w-3.5 lg:h-4 lg:w-4 text-indigo-600 dark:text-indigo-400" />
                         Dicas de Uso
                       </h3>
                       <ul className="text-xs lg:text-sm space-y-1 lg:space-y-2 text-muted-foreground">

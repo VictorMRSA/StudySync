@@ -39,7 +39,7 @@ import {
   MoreVertical,
   Zap,
   Brain,
-  Sparkles,
+  Layers,
   ThumbsUp,
   ExternalLink,
   MessageSquare,
@@ -47,6 +47,7 @@ import {
   Loader2,
   Pencil
 } from "lucide-react";
+import { SyncNodeIcon } from "@/components/StudySyncBrand";
 import { useNavigate } from "react-router-dom";
 
 const Materials = () => {
@@ -627,7 +628,7 @@ const Materials = () => {
                         size="sm"
                         onClick={() => navigate(`/flashcards/${material.id}`)}
                       >
-                        <Sparkles className="w-4 h-4 mr-1" />
+                        <Layers className="w-4 h-4 mr-1" />
                         <span className="text-xs">Flashcards</span>
                       </Button>
                     </div>
@@ -963,7 +964,7 @@ const Materials = () => {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg font-bold">
-              <Sparkles className="w-5 h-5 text-primary" />
+              <SyncNodeIcon className="w-5 h-5 text-primary" />
               <span>Catalogação para IA</span>
             </DialogTitle>
             <p className="text-xs text-muted-foreground">
@@ -1019,7 +1020,7 @@ const Materials = () => {
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-3 h-3 text-primary" />
+                    <SyncNodeIcon className="w-3 h-3 text-primary" />
                     <span>Auto-preencher c/ IA</span>
                   </>
                 )}

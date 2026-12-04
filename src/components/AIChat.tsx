@@ -27,7 +27,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { 
   MessageCircle, 
   Send, 
-  Bot, 
   User, 
   Loader2, 
   BookOpen, 
@@ -35,7 +34,6 @@ import {
   FileText, 
   CheckSquare, 
   Square,
-  Sparkles,
   Info,
   Library,
   RefreshCw,
@@ -44,6 +42,7 @@ import {
   Download,
   Brain
 } from 'lucide-react';
+import { SyncNodeIcon } from '@/components/StudySyncBrand';
 import { MarkdownContentCompact } from '@/components/MarkdownContentCompact';
 import { MarkdownContent } from '@/components/MarkdownContent';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -812,7 +811,9 @@ const AIChat: React.FC<AIChatProps> = ({ initialMessage, initialMaterialId }) =>
           <div className="space-y-4">
             {messages.length === 0 && (
               <div className="text-center text-muted-foreground py-8">
-                <Bot className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/50 flex items-center justify-center mx-auto mb-4 text-indigo-600 dark:text-indigo-400">
+                  <SyncNodeIcon className="h-6 w-6" />
+                </div>
                 <p className="font-medium text-foreground">
                   {chatMode === 'sources'
                     ? 'Modo SyncDocs Ativo 📚'
@@ -839,7 +840,7 @@ const AIChat: React.FC<AIChatProps> = ({ initialMessage, initialMaterialId }) =>
               >
                 {message.role === 'model' && (
                   <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                    <Bot className="h-4 w-4 text-primary" />
+                    <SyncNodeIcon className="h-4 w-4 text-primary" />
                   </div>
                 )}
                 
@@ -921,7 +922,7 @@ const AIChat: React.FC<AIChatProps> = ({ initialMessage, initialMaterialId }) =>
             {isLoading && (
               <div className="flex gap-3 justify-start">
                 <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <Bot className="h-4 w-4 text-primary" />
+                  <SyncNodeIcon className="h-4 w-4 text-primary" />
                 </div>
                 <div className="bg-muted rounded-lg px-4 py-2">
                   <div className="flex items-center gap-2 text-xs">
@@ -1057,7 +1058,7 @@ const AIChat: React.FC<AIChatProps> = ({ initialMessage, initialMaterialId }) =>
                   });
                 }}
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <SyncNodeIcon className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Perguntar no chat</span>
               </Button>
             </div>

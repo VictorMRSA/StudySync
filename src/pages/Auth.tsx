@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { User } from "@supabase/supabase-js";
 import { Eye, EyeOff } from "lucide-react";
+import { StudySyncLogo } from "@/components/StudySyncBrand";
 
 const Auth = () => {
   const [email, setEmail] = useState("");
@@ -209,7 +210,8 @@ const Auth = () => {
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/20 to-secondary/20 p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-bold text-primary">Study Sync</CardTitle>
+            <StudySyncLogo size="lg" className="mx-auto mb-2" />
+            <CardTitle className="text-2xl font-bold text-foreground tracking-tight">StudySync</CardTitle>
             <CardDescription>Confirmando seu email...</CardDescription>
           </CardHeader>
           <CardContent className="text-center">
@@ -227,7 +229,8 @@ const Auth = () => {
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/20 to-secondary/20 p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-bold text-primary">
+            <StudySyncLogo size="lg" className="mx-auto mb-2" />
+            <CardTitle className="text-2xl font-bold text-foreground tracking-tight">
               Redefinir Senha
             </CardTitle>
             <CardDescription>
@@ -270,7 +273,8 @@ const Auth = () => {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/20 to-secondary/20 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-primary">Study Sync</CardTitle>
+          <StudySyncLogo size="lg" className="mx-auto mb-2" />
+          <CardTitle className="text-2xl font-bold text-foreground tracking-tight">StudySync</CardTitle>
           <CardDescription>Entre ou crie sua conta para continuar</CardDescription>
         </CardHeader>
         <CardContent>

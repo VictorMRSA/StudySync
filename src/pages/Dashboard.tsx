@@ -11,7 +11,9 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast, toast } from "@/hooks/use-toast";
 import { 
   Flame, 
-  Sparkles, 
+  TrendingUp,
+  Compass,
+  ChevronRight,
   Target, 
   Clock, 
   List, 
@@ -31,6 +33,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { User } from "@supabase/supabase-js";
 import ReportErrorButton from "@/components/ReportErrorButton";
+import { LevelProgressRing } from "@/components/StudySyncBrand";
 
 interface DashboardProps {
   onTabChange?: (tab: string) => void;
@@ -419,9 +422,9 @@ const Dashboard = ({ onTabChange }: DashboardProps) => {
           </div>
 
           <div className="flex items-center gap-2.5 pl-4">
-            <Sparkles className="w-5 h-5 text-purple-600 shrink-0" />
+            <LevelProgressRing progress={progressPercentage} level={currentLevel} size={36} strokeWidth={3} />
             <div>
-              <div className="text-base sm:text-lg font-bold leading-none text-foreground">
+              <div className="text-base sm:text-lg font-bold leading-none text-foreground tabular-nums">
                 {currentXP} XP
               </div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mt-0.5">
@@ -434,28 +437,41 @@ const Dashboard = ({ onTabChange }: DashboardProps) => {
 
       {/* 2. Level Progress Section */}
       <Card className="p-4 sm:p-5 border border-border/60 rounded-xl shadow-none bg-card">
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-purple-600" />
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2.5">
+              <div className="w-6 h-6 rounded-md bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-800/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+                <TrendingUp className="w-3.5 h-3.5" />
+              </div>
               <span className="text-xs sm:text-sm font-semibold text-foreground">
                 Progresso para o próximo nível
               </span>
             </div>
-            <span className="text-[11px] sm:text-xs text-muted-foreground font-medium border border-border/70 rounded-full px-2.5 py-0.5">
-              {Math.max(0, nextLevelXP - currentXP)} XP restantes
-            </span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] font-bold tabular-nums text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/60 dark:border-indigo-800/50 rounded-full px-2 py-0.5">
+                {Math.min(100, Math.round(progressPercentage))}%
+              </span>
+              <span className="text-[11px] sm:text-xs text-muted-foreground font-medium border border-border/70 rounded-full px-2.5 py-0.5 tabular-nums">
+                {Math.max(0, nextLevelXP - currentXP)} XP restantes
+              </span>
+            </div>
           </div>
           
-          <div className="w-full bg-neutral-100 dark:bg-neutral-800 rounded-full h-2.5 overflow-hidden">
+          <div className="relative w-full bg-neutral-100 dark:bg-neutral-800 rounded-full h-2.5 overflow-hidden">
             <div
-              className="bg-indigo-600 h-2.5 rounded-full transition-all duration-500"
+              className="bg-indigo-600 dark:bg-indigo-500 h-2.5 rounded-full transition-all duration-500"
               style={{ width: `${Math.min(100, Math.max(5, progressPercentage))}%` }}
             />
+            <div className="pointer-events-none absolute inset-y-0 left-1/4 w-px bg-white/70 dark:bg-neutral-950/50" />
+            <div className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-white/70 dark:bg-neutral-950/50" />
+            <div className="pointer-events-none absolute inset-y-0 left-3/4 w-px bg-white/70 dark:bg-neutral-950/50" />
           </div>
           
           <div className="flex items-center justify-between text-[11px] text-muted-foreground font-medium">
             <span>Nível {currentLevel}</span>
+            <span className="tabular-nums text-[10px] text-muted-foreground/80">
+              {currentXP} / {nextLevelXP} XP
+            </span>
             <span>Nível {currentLevel + 1}</span>
           </div>
         </div>
@@ -464,9 +480,15 @@ const Dashboard = ({ onTabChange }: DashboardProps) => {
       {/* 3. "O que estudar agora?" Card */}
       <Card className="p-4 sm:p-5 border border-border/60 rounded-xl shadow-none bg-card">
         <div className="flex items-center justify-between mb-3.5">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-purple-600" />
+          <div className="flex items-center gap-2.5">
+            <div className="w-6 h-6 rounded-md bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-800/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+              <Compass className="w-3.5 h-3.5" />
+            </div>
             <h3 className="text-sm font-bold text-foreground">O que estudar agora?</h3>
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/50 rounded-full px-2 py-0.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400" />
+              Fila de foco
+            </span>
           </div>
           <button
             onClick={() => onTabChange?.("materials")}
@@ -505,7 +527,7 @@ const Dashboard = ({ onTabChange }: DashboardProps) => {
                   onClick={() => handleRecClick(rec)}
                 >
                   <span>{rec.action}</span>
-                  <span className="text-muted-foreground">&gt;</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
                 </Button>
               </div>
             );

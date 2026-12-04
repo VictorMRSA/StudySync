@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Card } from '@/components/ui/card';
-import { Sparkles } from 'lucide-react';
+import { LevelProgressRing } from '@/components/StudySyncBrand';
 
 interface LevelUpNotificationProps {
   level: number;
@@ -23,22 +23,21 @@ export const LevelUpNotification = ({ level, onClose }: LevelUpNotificationProps
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm animate-fade-in">
-      <Card className="border-l-4 border-xp shadow-large p-8 max-w-md text-center animate-scale-in">
+      <Card className="border border-border/70 border-l-4 border-l-indigo-600 shadow-large p-8 max-w-md text-center animate-scale-in">
         <div className="flex flex-col items-center gap-4">
-          <div className="relative">
-            <div className="absolute inset-0 bg-xp/20 rounded-full blur-xl animate-pulse" />
-            <Sparkles className="h-16 w-16 text-xp relative z-10" />
+          <div className="p-2 rounded-full border border-indigo-200/70 dark:border-indigo-800/50 bg-indigo-50/50 dark:bg-indigo-950/30">
+            <LevelProgressRing progress={100} level={level} size={68} strokeWidth={4} />
           </div>
           
           <div>
-            <h2 className="text-3xl font-bold text-foreground mb-2">
-              Level Up!
+            <h2 className="text-2xl font-bold text-foreground mb-1 tracking-tight">
+              Novo nível alcançado!
             </h2>
-            <p className="text-5xl font-bold text-xp mb-2">
+            <p className="text-4xl font-extrabold text-indigo-600 dark:text-indigo-400 mb-2">
               Nível {level}
             </p>
-            <p className="text-muted-foreground">
-              Continue assim e alcance novos patamares! 🚀
+            <p className="text-sm text-muted-foreground">
+              Continue assim e alcance novos patamares!
             </p>
           </div>
         </div>

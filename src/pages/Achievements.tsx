@@ -21,14 +21,14 @@ import {
   CheckCircle,
   Clock,
   Medal,
-  Sparkles,
+  Gem,
   GraduationCap,
   FileText,
   Brain,
 } from "lucide-react";
 
 const iconMap: Record<string, any> = {
-  Users, Flame, Trophy, Crown, FileText, BookOpen, Star, Sparkles, Zap,
+  Users, Flame, Trophy, Crown, FileText, BookOpen, Star, Sparkles: Gem, Gem, Zap,
   GraduationCap, Target, Medal, Brain,
 };
 
@@ -38,7 +38,7 @@ const categoryIconMap: Record<string, any> = {
   materials: BookOpen,
   study: Target,
   level: Crown,
-  special: Sparkles,
+  special: Gem,
 };
 
 const difficultyLabel: Record<string, string> = {
@@ -148,7 +148,7 @@ const Achievements = () => {
     { id: "materials", name: "Materiais", icon: BookOpen },
     { id: "study", name: "Estudo", icon: Target },
     { id: "level", name: "Nível", icon: Crown },
-    { id: "special", name: "Especiais", icon: Sparkles },
+    { id: "special", name: "Especiais", icon: Gem },
   ];
 
   const filtered = achievements.filter(

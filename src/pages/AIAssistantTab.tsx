@@ -2,7 +2,7 @@ import React from 'react';
 import AIChat from '@/components/AIChat';
 import AISummaryGenerator from '@/components/AISummaryGenerator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Brain, MessageCircle, FileText, Sparkles } from 'lucide-react';
+import { MessageCircle, FileText, Lightbulb } from 'lucide-react';
 
 interface AIAssistantTabProps {
   initialMessage?: string;
@@ -43,7 +43,7 @@ const AIAssistantTab: React.FC<AIAssistantTabProps> = ({ initialMessage, initial
             <div className="space-y-3 sm:space-y-4 order-1 lg:order-2">
               <div className="bg-card border border-border/60 rounded-xl p-4 shadow-none">
                 <h3 className="font-semibold mb-2.5 flex items-center gap-2 text-xs sm:text-sm text-foreground">
-                  <Sparkles className="h-3.5 w-3.5 text-purple-600" />
+                  <Lightbulb className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
                   Dicas de Uso
                 </h3>
                 <ul className="text-xs space-y-1.5 text-muted-foreground">

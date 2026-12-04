@@ -25,6 +25,7 @@ import {
   Zap,
   Star
 } from "lucide-react";
+import { StudySyncLogo } from "@/components/StudySyncBrand";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -141,8 +142,11 @@ const Index = () => {
       <div className="relative overflow-hidden">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-12 text-center">
           <div className="mx-auto">
-            <h1 className="text-3xl font-bold tracking-tight text-primary sm:text-5xl md:text-6xl">
-              Study Sync
+            <div className="inline-flex items-center justify-center gap-3 mb-4">
+              <StudySyncLogo size="xl" />
+            </div>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl md:text-6xl">
+              StudySync
             </h1>
             <p className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg md:text-xl max-w-2xl mx-auto px-2">
               A plataforma completa para organizar seus estudos, colaborar com colegas e acompanhar seu progresso acadêmico.
@@ -150,7 +154,7 @@ const Index = () => {
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 px-4">
               <Button 
                 size="lg" 
-                className="w-full sm:w-auto bg-gradient-primary hover:bg-gradient-primary/90 text-primary-foreground shadow-medium hover:shadow-glow transition-all"
+                className="w-full sm:w-auto bg-gradient-primary hover:bg-gradient-primary/90 text-primary-foreground shadow-medium hover:shadow-md transition-all"
                 onClick={handleGetStarted}
               >
                 <GraduationCap className="mr-2 h-5 w-5" />

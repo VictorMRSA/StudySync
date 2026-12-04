@@ -9,7 +9,8 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { api } from '@/lib/api';
 import { indexMaterial } from '@/lib/catalogIndexer';
-import { FileText, Loader2, Sparkles, Upload, Save, ThumbsUp, ThumbsDown, RefreshCw } from 'lucide-react';
+import { FileText, Loader2, Upload, Save, ThumbsUp, ThumbsDown, RefreshCw, SlidersHorizontal, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { SyncNodeIcon } from './StudySyncBrand';
 import DocumentUpload from './DocumentUpload';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -267,7 +268,7 @@ const AISummaryGenerator: React.FC = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5" />
+            <SyncNodeIcon className="h-5 w-5 text-primary" />
             Gerador de Resumos e Análises IA
           </CardTitle>
           <div className="flex gap-2 pt-2">
@@ -328,7 +329,7 @@ const AISummaryGenerator: React.FC = () => {
         <CardHeader>
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary/10">
-              <Sparkles className="w-5 h-5 text-primary" />
+              <SlidersHorizontal className="w-5 h-5 text-primary" />
             </div>
             <div>
               <CardTitle className="text-xl">Configuração da Análise</CardTitle>
@@ -376,8 +377,8 @@ const AISummaryGenerator: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-5 w-5 mr-2" />
-                  Gerar Análise
+                  <span>Gerar Análise</span>
+                  <ArrowRight className="h-4 w-4 ml-2" />
                 </>
               )}
             </Button>
@@ -396,7 +397,7 @@ const AISummaryGenerator: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-success/10">
-                  <Sparkles className="w-5 h-5 text-success" />
+                  <CheckCircle2 className="w-5 h-5 text-success" />
                 </div>
                 <CardTitle className="text-xl">Resultado da Análise</CardTitle>
               </div>

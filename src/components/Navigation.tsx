@@ -10,7 +10,6 @@ import {
   Menu, 
   X, 
   Shield, 
-  Sparkles,
   HelpCircle,
   Settings
 } from "lucide-react";
@@ -19,6 +18,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAdmin } from "@/hooks/useAdmin";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
+import { StudySyncLogo, SyncNodeIcon } from "@/components/StudySyncBrand";
 import {
   Dialog,
   DialogContent,
@@ -44,7 +44,7 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
     { id: "classes", label: "Turmas", icon: Users, isRoute: false },
     { id: "calendar", label: "Calendário", icon: Calendar, isRoute: false },
     { id: "materials", label: "Materiais", icon: BookOpen, isRoute: false },
-    { id: "ai-assistant", label: "IA Assistente", icon: Sparkles, isRoute: false },
+    { id: "ai-assistant", label: "IA Assistente", icon: SyncNodeIcon, isRoute: false },
     { id: "achievements", label: "Conquistas", icon: Trophy, isRoute: false },
     { id: "profile", label: "Perfil", icon: User, isRoute: false },
   ];
@@ -85,14 +85,7 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
       <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border/60">
         <div className="flex items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center font-bold text-sm shadow-sm">
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <rect width="7" height="7" x="3" y="3" rx="1" />
-                <rect width="7" height="7" x="14" y="3" rx="1" />
-                <rect width="7" height="7" x="14" y="14" rx="1" />
-                <rect width="7" height="7" x="3" y="14" rx="1" />
-              </svg>
-            </div>
+            <StudySyncLogo size="md" />
             <h1 className="text-base font-bold text-foreground tracking-tight">
               StudySync
             </h1>
@@ -150,14 +143,7 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
           {/* Header: Logo + Notification Bell */}
           <div className="flex items-center justify-between px-2 pt-2 pb-5">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center font-bold text-sm shadow-sm">
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <rect width="7" height="7" x="3" y="3" rx="1" />
-                  <rect width="7" height="7" x="14" y="3" rx="1" />
-                  <rect width="7" height="7" x="14" y="14" rx="1" />
-                  <rect width="7" height="7" x="3" y="14" rx="1" />
-                </svg>
-              </div>
+              <StudySyncLogo size="md" />
               <span className="text-base font-bold text-foreground tracking-tight">
                 StudySync
               </span>
