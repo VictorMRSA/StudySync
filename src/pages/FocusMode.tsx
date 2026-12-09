@@ -45,6 +45,25 @@ export default function FocusMode() {
     return () => clearInterval(timer);
   }, [isRunning]);
 
+  useEffect(() => {
+    if (!isRunning) return;
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        setIsRunning(false);
+        setTimeLeft(duration * 60);
+        toast({
+          title: '❌ Sessão cancelada',
+          description: 'Você trocou de guia durante o Modo Foco. A sessão foi reiniciada.',
+          variant: 'destructive',
+        });
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [isRunning, duration]);
+
   const loadProgress = async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();

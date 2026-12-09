@@ -36,6 +36,10 @@ interface CommandPaletteProps {
   onTabChange?: (tab: string) => void;
 }
 
+export const openCommandPalette = () => {
+  window.dispatchEvent(new Event("open-command-palette"));
+};
+
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onTabChange,
 }) => {
@@ -57,8 +61,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         setOpen((prev) => !prev);
       }
     };
+    const handleOpenEvent = () => setOpen(true);
+
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("open-command-palette", handleOpenEvent);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("open-command-palette", handleOpenEvent);
+    };
   }, []);
 
   const goToTab = (tabId: string) => {

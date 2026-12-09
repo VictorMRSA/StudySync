@@ -11,7 +11,10 @@ import {
   X, 
   Shield, 
   HelpCircle,
-  Settings
+  Settings,
+  Clock,
+  TrendingDown,
+  Target
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -69,6 +72,12 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
 
   const navItems = isAdmin ? [...baseNavItems, ...adminNavItems] : baseNavItems;
 
+  const studyToolsItems = [
+    { id: "focus", label: "Modo Foco (Pomodoro)", icon: Clock, isRoute: true, route: "/focus" },
+    { id: "difficulties", label: "Minhas Dificuldades", icon: TrendingDown, isRoute: true, route: "/difficulties" },
+    { id: "journey", label: "Jornada Acadêmica", icon: Target, isRoute: true, route: "/journey" },
+  ];
+
   const handleNavigation = (item: any) => {
     if (item.isRoute && item.route) {
       navigate(item.route);
@@ -92,6 +101,29 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
     }
     return activeTab === item.id;
   };
+
+  const renderNavList = (items: typeof baseNavItems) =>
+    items.map((item) => {
+      const Icon = item.icon;
+      const active = isItemActive(item);
+      return (
+        <button
+          key={item.id}
+          type="button"
+          aria-current={active ? "page" : undefined}
+          className={cn(
+            "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors text-left",
+            active
+              ? "bg-neutral-100 dark:bg-neutral-800 text-foreground font-medium"
+              : "text-muted-foreground hover:text-foreground hover:bg-neutral-50 dark:hover:bg-neutral-800/50 font-normal"
+          )}
+          onClick={() => handleNavigation(item)}
+        >
+          <Icon className={cn("w-4 h-4 shrink-0", active ? "text-foreground" : "text-muted-foreground/80")} aria-hidden="true" />
+          <span>{item.label}</span>
+        </button>
+      );
+    });
 
   return (
     <>
@@ -130,32 +162,18 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
           id="mobile-nav-menu"
           className="lg:hidden fixed inset-0 z-40 bg-background/80 backdrop-blur-sm pt-16 px-4"
         >
-          <Card className="p-3 shadow-lg border border-border/70 mt-2">
+          <Card className="p-3 shadow-lg border border-border/70 mt-2 max-h-[80vh] overflow-y-auto">
             <div className="text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase px-3 py-1.5">
               WORKSPACE
             </div>
             <nav aria-label="Menu principal mobile" className="space-y-1">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const active = isItemActive(item);
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors text-left font-normal",
-                      active
-                        ? "bg-neutral-100 dark:bg-neutral-800 text-foreground font-medium"
-                        : "text-muted-foreground hover:text-foreground hover:bg-neutral-50 dark:hover:bg-neutral-800/50"
-                    )}
-                    onClick={() => handleNavigation(item)}
-                  >
-                    <Icon className={cn("w-4 h-4", active ? "text-foreground" : "text-muted-foreground")} aria-hidden="true" />
-                    {item.label}
-                  </button>
-                );
-              })}
+              {renderNavList(navItems)}
+            </nav>
+            <div className="text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase px-3 pt-4 pb-1.5">
+              FERRAMENTAS DE ESTUDO
+            </div>
+            <nav aria-label="Ferramentas de estudo mobile" className="space-y-1">
+              {renderNavList(studyToolsItems)}
             </nav>
           </Card>
         </div>
@@ -181,27 +199,14 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
               WORKSPACE
             </div>
             <nav aria-label="Menu principal" className="space-y-1">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const active = isItemActive(item);
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors text-left",
-                      active
-                        ? "bg-neutral-100 dark:bg-neutral-800 text-foreground font-medium"
-                        : "text-muted-foreground hover:text-foreground hover:bg-neutral-50 dark:hover:bg-neutral-800/50 font-normal"
-                    )}
-                    onClick={() => handleNavigation(item)}
-                  >
-                    <Icon className={cn("w-4 h-4", active ? "text-foreground" : "text-muted-foreground/80")} aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
+              {renderNavList(navItems)}
+            </nav>
+
+            <div className="text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase px-3 pt-5 pb-1.5 select-none">
+              FERRAMENTAS DE ESTUDO
+            </div>
+            <nav aria-label="Ferramentas de estudo" className="space-y-1">
+              {renderNavList(studyToolsItems)}
             </nav>
           </div>
 

@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { HelpCircle, ChevronRight, User as UserIcon, LogOut, Settings } from "lucide-react";
+import { HelpCircle, User as UserIcon, LogOut, Settings, Search } from "lucide-react";
 import { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { AccessibilityMenu } from "@/components/AccessibilityMenu";
+import { openCommandPalette } from "@/components/CommandPalette";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -83,15 +84,27 @@ export const TopBar = ({ activeTab, onTabChange, user }: TopBarProps) => {
   return (
     <>
       <header className="h-14 border-b border-border/60 bg-white/80 dark:bg-card/80 backdrop-blur-sm sticky top-0 z-20 flex items-center justify-between px-6 transition-colors">
-        {/* Left: Breadcrumbs */}
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground select-none">
-          <span className="font-normal text-muted-foreground/80">workspace</span>
-          <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/60" />
+        {/* Left: Current Section */}
+        <div className="flex items-center text-xs text-muted-foreground select-none">
           <span className="font-semibold text-foreground">{currentTabLabel}</span>
         </div>
 
-        {/* Right: Appearance/Accessibility, Help, User Avatar */}
+        {/* Right: Quick Search (Ctrl+K), Appearance/Accessibility, Help, User Avatar */}
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            className="h-8 px-2.5 rounded-lg border border-border/70 bg-neutral-50/80 dark:bg-neutral-900/60 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-muted-foreground hover:text-foreground text-xs flex items-center gap-2 transition-colors cursor-pointer"
+            title="Navegação rápida e ferramentas (Ctrl+K)"
+            aria-label="Abrir navegação rápida (Ctrl+K)"
+          >
+            <Search className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">Busca rápida...</span>
+            <kbd className="hidden md:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-medium bg-background border border-border/70 rounded text-muted-foreground">
+              Ctrl K
+            </kbd>
+          </button>
+
           <AccessibilityMenu />
 
           {/* Help Button */}
@@ -164,6 +177,14 @@ export const TopBar = ({ activeTab, onTabChange, user }: TopBarProps) => {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 text-xs text-muted-foreground py-2">
+            <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-900/40 border border-border/60 space-y-1.5">
+              <p className="font-semibold text-foreground">💡 Navegação Rápida</p>
+              <p>Pressione <kbd className="px-1.5 py-0.5 border rounded bg-white dark:bg-neutral-800 font-mono text-[10px]">Ctrl K</kbd> ou clique em <strong>Busca rápida</strong> no topo para acessar páginas, Modo Foco (Pomodoro), Dificuldades e acessibilidade.</p>
+            </div>
+            <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-900/40 border border-border/60 space-y-1.5">
+              <p className="font-semibold text-foreground">⏱️ Modo Foco (Pomodoro)</p>
+              <p>Use o temporizador Pomodoro na barra lateral em <strong>Ferramentas de Estudo</strong> para manter o foco e ganhar XP.</p>
+            </div>
             <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-900/40 border border-border/60 space-y-1.5">
               <p className="font-semibold text-foreground">🤖 IA Assistente</p>
               <p>Envie materiais em PDF ou DOCX nas suas turmas para gerar resumos, flashcards e tirar dúvidas inteligentes com contexto.</p>
