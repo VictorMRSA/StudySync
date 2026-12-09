@@ -1,8 +1,8 @@
 // @ts-nocheck
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { SimpleNavigation } from '@/components/SimpleNavigation';
 import { useGamification } from '@/hooks/useGamification';
@@ -16,16 +16,18 @@ interface DailyGoal {
 }
 
 const GOAL_TYPES = [
-  { type: 'study_15min', label: 'Estudar por 15 minutos', icon: Clock },
-  { type: 'complete_quiz', label: 'Completar 1 quiz', icon: Target },
-  { type: 'add_material', label: 'Adicionar 1 material', icon: MapPin },
+  { type: 'study_15min', label: 'Estudar por 15 minutos', icon: Clock, route: '/focus', hint: 'Modo Foco' },
+  { type: 'complete_quiz', label: 'Completar 1 quiz', icon: Target, route: '/?tab=materials', hint: 'Fazer Quiz' },
+  { type: 'add_material', label: 'Adicionar 1 material', icon: MapPin, route: '/?tab=materials', hint: 'Enviar Material' },
 ];
 
 export default function Journey() {
+  const navigate = useNavigate();
   const { awardBadge } = useGamification();
   const [loading, setLoading] = useState(true);
   const [dailyGoals, setDailyGoals] = useState<DailyGoal[]>([]);
   const [currentMarco, setCurrentMarco] = useState(0);
+  const [studyMinutesToday, setStudyMinutesToday] = useState(0);
 
   useEffect(() => {
     loadJourney();
@@ -36,21 +38,59 @@ export default function Journey() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      const today = new Date().toISOString().split('T')[0];
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).toISOString();
+      const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).toISOString();
 
-      // Carregar metas de hoje
-      const { data: goals } = await supabase
-        .from('daily_goals')
-        .select('*')
-        .eq('user_id', user.id)
-        .eq('goal_date', today);
+      // Verificar atividades reais de hoje automaticamente em paralelo
+      const [focusRes, quizRes, materialRes, goalsRes] = await Promise.all([
+        supabase
+          .from('focus_sessions')
+          .select('duration_minutes')
+          .eq('user_id', user.id)
+          .eq('completed', true)
+          .gte('created_at', startOfToday)
+          .lte('created_at', endOfToday),
+        supabase
+          .from('quiz_sessions')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', user.id)
+          .gte('created_at', startOfToday)
+          .lte('created_at', endOfToday),
+        supabase
+          .from('materials')
+          .select('id', { count: 'exact', head: true })
+          .eq('uploaded_by', user.id)
+          .gte('created_at', startOfToday)
+          .lte('created_at', endOfToday),
+        supabase
+          .from('daily_goals')
+          .select('*')
+          .eq('user_id', user.id)
+          .eq('goal_date', today),
+      ]);
 
-      if (!goals || goals.length === 0) {
-        // Criar metas do dia
+      const totalMinutesToday = (focusRes.data || []).reduce(
+        (acc, s) => acc + (s.duration_minutes || 0),
+        0
+      );
+      setStudyMinutesToday(totalMinutesToday);
+
+      const autoCompletionMap: Record<string, boolean> = {
+        study_15min: totalMinutesToday >= 15,
+        complete_quiz: (quizRes.count || 0) >= 1,
+        add_material: (materialRes.count || 0) >= 1,
+      };
+
+      let goals = goalsRes.data || [];
+
+      if (goals.length === 0) {
         const newGoals = GOAL_TYPES.map(g => ({
           user_id: user.id,
           goal_type: g.type,
-          goal_date: today
+          goal_date: today,
+          completed: !!autoCompletionMap[g.type],
         }));
 
         const { data: created } = await supabase
@@ -58,22 +98,63 @@ export default function Journey() {
           .insert(newGoals)
           .select();
 
-        setDailyGoals(created || []);
+        goals = created || [];
       } else {
-        setDailyGoals(goals);
+        // Sincronizar metas pendentes caso o aluno tenha concluído as atividades hoje
+        const toCompleteIds = goals
+          .filter(g => !g.completed && autoCompletionMap[g.goal_type])
+          .map(g => g.id);
+
+        if (toCompleteIds.length > 0) {
+          await supabase
+            .from('daily_goals')
+            .update({ completed: true })
+            .in('id', toCompleteIds);
+
+          goals = goals.map(g =>
+            toCompleteIds.includes(g.id) ? { ...g, completed: true } : g
+          );
+
+          const allDoneNow = GOAL_TYPES.every(gt =>
+            goals.some(g => g.goal_type === gt.type && g.completed)
+          );
+          if (allDoneNow) {
+            toast({
+              title: '🎉 Dia de jornada concluído!',
+              description: 'Você completou todas as 3 metas de hoje e avançou 1 marco!',
+            });
+          }
+        }
       }
 
-      // Calcular marco atual (total de metas completadas)
-      const { count } = await supabase
+      setDailyGoals(goals);
+
+      // Calcular marcos: 1 dia de jornada = todas as 3 tarefas concluídas no mesmo dia
+      const { data: allCompletedGoals } = await supabase
         .from('daily_goals')
-        .select('*', { count: 'exact', head: true })
+        .select('goal_date, goal_type')
         .eq('user_id', user.id)
         .eq('completed', true);
 
-      setCurrentMarco(count || 0);
+      const goalsByDate = new Map<string, Set<string>>();
+      (allCompletedGoals || []).forEach(row => {
+        if (!goalsByDate.has(row.goal_date)) {
+          goalsByDate.set(row.goal_date, new Set());
+        }
+        goalsByDate.get(row.goal_date)!.add(row.goal_type);
+      });
+
+      let completedDays = 0;
+      goalsByDate.forEach(types => {
+        if (GOAL_TYPES.every(gt => types.has(gt.type))) {
+          completedDays += 1;
+        }
+      });
+
+      setCurrentMarco(completedDays);
 
       // Verificar badges
-      if (count === 10) {
+      if (completedDays >= 7) {
         await awardBadge('Explorador');
       }
 
@@ -81,28 +162,6 @@ export default function Journey() {
     } catch (error) {
       console.error('Error loading journey:', error);
       setLoading(false);
-    }
-  };
-
-  const completeGoal = async (goalId: string) => {
-    try {
-      await supabase
-        .from('daily_goals')
-        .update({ completed: true })
-        .eq('id', goalId);
-
-      setDailyGoals(prev => prev.map(g => 
-        g.id === goalId ? { ...g, completed: true } : g
-      ));
-
-      setCurrentMarco(prev => prev + 1);
-      
-      toast({
-        title: '✅ Meta concluída!',
-        description: 'Continue assim para avançar na jornada!',
-      });
-    } catch (error) {
-      console.error('Error completing goal:', error);
     }
   };
 
@@ -117,9 +176,11 @@ export default function Journey() {
     );
   }
 
-  const completedToday = dailyGoals.filter(g => g.completed).length;
+  const completedToday = GOAL_TYPES.filter(gt =>
+    dailyGoals.some(g => g.goal_type === gt.type && g.completed)
+  ).length;
   const progressToday = (completedToday / 3) * 100;
-  const progressTotal = (currentMarco / 30) * 100;
+  const progressTotal = Math.min((currentMarco / 30) * 100, 100);
 
   return (
     <div className="min-h-screen bg-background">
@@ -130,29 +191,54 @@ export default function Journey() {
 
         {/* Metas Diárias */}
         <Card className="border-l-4 border-primary shadow-soft p-6 mb-8">
-          <h2 className="text-2xl font-bold mb-4">Metas de Hoje</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-2xl font-bold">Metas de Hoje</h2>
+            <span className="text-xs text-muted-foreground">
+              Contagem automática • 3/3 = 1 dia de jornada
+            </span>
+          </div>
           <Progress value={progressToday} className="mb-6" />
           
           <div className="grid gap-4">
-            {dailyGoals.map((goal, index) => {
-              const goalType = GOAL_TYPES[index];
+            {GOAL_TYPES.map((goalType) => {
+              const goal = dailyGoals.find(g => g.goal_type === goalType.type);
+              const isCompleted = !!goal?.completed;
               const Icon = goalType.icon;
 
               return (
                 <div
-                  key={goal.id}
-                  className={`flex items-center gap-4 p-4 border rounded-lg ${
-                    goal.completed ? 'bg-success/10 border-success' : 'border-muted'
+                  key={goalType.type}
+                  onClick={() => {
+                    if (!isCompleted && goalType.route) {
+                      navigate(goalType.route);
+                    }
+                  }}
+                  className={`flex items-center gap-4 p-4 border rounded-lg transition-colors ${
+                    isCompleted
+                      ? 'bg-success/10 border-success'
+                      : 'border-muted hover:bg-muted/30 cursor-pointer'
                   }`}
                 >
-                  <Icon className={`h-6 w-6 ${goal.completed ? 'text-success' : 'text-muted-foreground'}`} />
-                  <span className="flex-1 font-medium">{goalType.label}</span>
-                  {goal.completed ? (
+                  <Icon className={`h-6 w-6 ${isCompleted ? 'text-success' : 'text-muted-foreground'}`} />
+                  <div className="flex-1">
+                    <span className="font-medium block">{goalType.label}</span>
+                    {goalType.type === 'study_15min' && !isCompleted && (
+                      <span className="text-xs text-muted-foreground">
+                        {studyMinutesToday}/15 min hoje ({goalType.hint})
+                      </span>
+                    )}
+                    {goalType.type !== 'study_15min' && !isCompleted && (
+                      <span className="text-xs text-muted-foreground">
+                        Pendente • Clique para ir para {goalType.hint}
+                      </span>
+                    )}
+                  </div>
+                  {isCompleted ? (
                     <CheckCircle className="h-6 w-6 text-success" />
                   ) : (
-                    <Button size="sm" onClick={() => completeGoal(goal.id)}>
-                      Marcar como Concluída
-                    </Button>
+                    <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-muted text-muted-foreground">
+                      Automático
+                    </span>
                   )}
                 </div>
               );
